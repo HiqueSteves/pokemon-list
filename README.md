@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 
 # 🎮 Pokédex — React + PokéAPI
 
@@ -245,3 +246,7 @@ Projeto desenvolvido por **Henrique Esteves** como parte dos estudos e práticas
 ---
 
 ⭐ Se você gostou do projeto, considere deixar uma estrela no repositório!
+=======
+# pokemon-list
+Pokédex interativa desenvolvida com React e PokéAPI.
+>>>>>>> e956dd1a7c65365c8ed95ab8e93dbd83e4907ee8
