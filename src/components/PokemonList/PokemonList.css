@@ -603,3 +603,123 @@ body {
         right: 12px;
     }
 }
+
+
+/* CABEÇALHO E FILTROS */
+
+.pokedex-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 25px;
+    text-align: left;
+}
+
+.header-title {
+    flex-shrink: 0;
+}
+
+.header-title h1 {
+    margin-bottom: 5px;
+}
+
+.pokedex-filters {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #1a1f2b;
+    border: 1px solid #303746;
+    border-radius: 10px;
+    padding: 0 12px;
+    height: 42px;
+    width: 210px;
+    transition: border 0.2s, box-shadow 0.2s;
+}
+
+.search-box:focus-within {
+    border-color: #6478a3;
+    box-shadow: 0 0 0 3px rgba(100, 120, 163, 0.12);
+}
+
+.search-icon {
+    color: #8993a7;
+    font-size: 22px;
+}
+
+.search-box input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #ffffff;
+    font-size: 13px;
+}
+
+.search-box input::placeholder {
+    color: #788196;
+}
+
+.type-select {
+    height: 42px;
+    padding: 0 12px;
+    background: #1a1f2b;
+    color: #cbd2df;
+    border: 1px solid #303746;
+    border-radius: 10px;
+    outline: none;
+    cursor: pointer;
+    font-size: 13px;
+    transition: border 0.2s;
+}
+
+.type-select:focus {
+    border-color: #6478a3;
+}
+
+.type-select option {
+    background: #1a1f2b;
+    color: #ffffff;
+}
+
+.no-results {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px 20px;
+    color: #cbd2df;
+}
+
+.no-results h3 {
+    margin-bottom: 10px;
+}
+
+.no-results p {
+    color: #8993a7;
+    font-size: 14px;
+}
+
+/* RESPONSIVIDADE DOS FILTROS */
+
+@media (max-width: 700px) {
+    .pokedex-header {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+    }
+
+    .pokedex-filters {
+        width: 100%;
+        flex-direction: column;
+    }
+
+    .search-box,
+    .type-select {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}

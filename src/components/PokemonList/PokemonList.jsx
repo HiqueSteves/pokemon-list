@@ -2,10 +2,36 @@
 import { useEffect, useState } from "react";
 import "./PokemonList.css";
 
+const pokemonTypes = [
+    { value: "normal", label: "Normal" },
+    { value: "fire", label: "Fogo" },
+    { value: "water", label: "Água" },
+    { value: "electric", label: "Elétrico" },
+    { value: "grass", label: "Planta" },
+    { value: "ice", label: "Gelo" },
+    { value: "fighting", label: "Lutador" },
+    { value: "poison", label: "Veneno" },
+    { value: "ground", label: "Terra" },
+    { value: "flying", label: "Voador" },
+    { value: "psychic", label: "Psíquico" },
+    { value: "bug", label: "Inseto" },
+    { value: "rock", label: "Pedra" },
+    { value: "ghost", label: "Fantasma" },
+    { value: "dragon", label: "Dragão" },
+    { value: "dark", label: "Sombrio" },
+    { value: "steel", label: "Aço" },
+    { value: "fairy", label: "Fada" }
+];
+
 export default function PokemonList() {
     const [pokemons, setPokemons] = useState([]);
     const [selectedPokemon, setSelectedPokemon] = useState(null);
     const [loadingDetails, setLoadingDetails] = useState(false);
+
+    const [search, setSearch] = useState("");
+    const [selectedType, setSelectedType] = useState("");
+    const [typePokemonNames, setTypePokemonNames] = useState(null);
+    const [loadingType, setLoadingType] = useState(false);
 
     useEffect(() => {
         async function loadPokemons() {
@@ -23,6 +49,63 @@ export default function PokemonList() {
 
         loadPokemons();
     }, []);
+
+    useEffect(() => {
+        if (!selectedType) {
+            setTypePokemonNames(null);
+            return;
+        }
+
+        let active = true;
+
+        async function loadType() {
+            setLoadingType(true);
+
+            try {
+                const response = await fetch(
+                    `https://pokeapi.co/api/v2/type/${selectedType}`
+                );
+
+                const data = await response.json();
+
+                if (active) {
+                    const names = new Set(
+                        data.pokemon.map((item) => item.pokemon.name)
+                    );
+
+                    setTypePokemonNames(names);
+                }
+            } catch (error) {
+                console.error("Erro ao carregar categoria:", error);
+
+                if (active) {
+                    setTypePokemonNames(new Set());
+                }
+            } finally {
+                if (active) {
+                    setLoadingType(false);
+                }
+            }
+        }
+
+        loadType();
+
+        return () => {
+            active = false;
+        };
+    }, [selectedType]);
+
+    const filteredPokemons = pokemons.filter((pokemon) => {
+        const matchesSearch = pokemon.name.includes(
+            search.trim().toLowerCase()
+        );
+
+        const matchesType =
+            !selectedType ||
+            (typePokemonNames && typePokemonNames.has(pokemon.name));
+
+        return matchesSearch && matchesType;
+    });
 
     async function handlePokemonClick(pokemon) {
         setSelectedPokemon(null);
@@ -46,46 +129,89 @@ export default function PokemonList() {
 
     return (
         <div className="pokedex">
-
             <header className="pokedex-header">
-                <h1>Pokédex</h1>
-                <p>Explore os 151 primeiros Pokémon</p>
+                <div className="header-title">
+                    <h1>Pokédex</h1>
+                    <p>Explore os 151 primeiros Pokémon</p>
+                </div>
+
+                <div className="pokedex-filters">
+                    <div className="search-box">
+                        <span className="search-icon">⌕</span>
+
+                        <input
+                            type="text"
+                            placeholder="Pesquisar Pokémon..."
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                        />
+                    </div>
+
+                    <select
+                        className="type-select"
+                        value={selectedType}
+                        onChange={(e) => setSelectedType(e.target.value)}
+                    >
+                        <option value="">Todos os tipos</option>
+
+                        {pokemonTypes.map((type) => (
+                            <option key={type.value} value={type.value}>
+                                {type.label}
+                            </option>
+                        ))}
+                    </select>
+                </div>
             </header>
 
-
             <div className="pokemon-container">
-                {pokemons.map((pokemon, index) => (
-                    <div
-                        key={pokemon.name}
-                        className="pokemon-card"
-                        onClick={() => handlePokemonClick(pokemon)}
-                    >
-                        <span className="pokemon-number">
-                            #{String(index + 1).padStart(3, "0")}
-                        </span>
+                {filteredPokemons.map((pokemon) => {
+                    const originalIndex = pokemons.findIndex(
+                        (item) => item.name === pokemon.name
+                    );
 
-                        <img
-                            src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${index + 1}.png`}
-                            alt={pokemon.name}
-                        />
+                    return (
+                        <div
+                            key={pokemon.name}
+                            className="pokemon-card"
+                            onClick={() => handlePokemonClick(pokemon)}
+                        >
+                            <span className="pokemon-number">
+                                #{String(originalIndex + 1).padStart(3, "0")}
+                            </span>
 
-                        <h3>{pokemon.name}</h3>
+                            <img
+                                src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${originalIndex + 1}.png`}
+                                alt={pokemon.name}
+                            />
 
-                        <span className="card-action">
-                            Ver detalhes
-                        </span>
-                    </div>
-                ))}
+                            <h3>{pokemon.name}</h3>
+
+                            <span className="card-action">
+                                Ver detalhes
+                            </span>
+                        </div>
+                    );
+                })}
             </div>
 
+            {loadingType && (
+                <div className="loading-message">
+                    Filtrando Pokémon...
+                </div>
+            )}
 
+            {!loadingType && filteredPokemons.length === 0 && (
+                <div className="no-results">
+                    <h3>Nenhum Pokémon encontrado</h3>
+                    <p>Tente pesquisar outro nome ou selecionar outra categoria.</p>
+                </div>
+            )}
 
             {loadingDetails && (
                 <div className="loading-message">
                     Carregando informações do Pokémon...
                 </div>
             )}
-
 
             {selectedPokemon && (
                 <div
@@ -96,14 +222,12 @@ export default function PokemonList() {
                         className="pokemon-modal"
                         onClick={(e) => e.stopPropagation()}
                     >
-
                         <button
                             className="close-modal"
                             onClick={closePokemonDetails}
                         >
                             ✕
                         </button>
-
 
                         <div className="modal-image">
                             <span className="modal-number">
@@ -134,9 +258,7 @@ export default function PokemonList() {
                             </div>
                         </div>
 
-
                         <div className="modal-info">
-
                             <h2>Informações</h2>
 
                             <div className="pokemon-info">
@@ -190,12 +312,10 @@ export default function PokemonList() {
                                     </div>
                                 ))}
                             </div>
-
                         </div>
                     </div>
                 </div>
             )}
-
         </div>
     );
 }
